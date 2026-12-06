@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 2,
+  "requires": ["auth-modes", "response-conditions"],
+  "permissions": {
+    "network": ["config.baseUrl"],
+    "readSelectedFile": true
+  },
+  "config": [
+    {
+      "key": "baseUrl",
+      "label": "服务地址",
+      "type": "text",
+      "role": "endpoint",
+      "required": true,
+      "default": "https://tutu.to",
+      "hint": "兔兔图床站点地址，保持默认即可"
+    }
+  ],
+  "authModes": [
+    {
+      "id": "guest",
+      "label": "游客上传（免登录）",
+      "config": [
+        {
+          "key": "expirationDays",
+          "label": "保存天数",
+          "type": "select",
+          "default": "7",
+          "options": ["7", "30"],
+          "hint": "游客图片到期后自动删除。需要长期保存请切换到 API Key 模式。"
+        }
+      ],
+      "upload": {
+        "method": "POST",
+        "url": "${normalizeBaseUrl(config.baseUrl)}/api/v3/uploads",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": {
+          "type": "multipart",
+          "fileField": "source",
+          "fields": {
+            "client_upload_id": "${uuid}",
+            "visibility": "public",
+            "expiration_days": "${config.expirationDays}"
+          }
+        },
+        "response": {
+          "successStatuses": [200],
+          "success": { "path": "ok", "equals": true },
+          "errorMessage": "message",
+          "errorCode": "code",
+          "url": "img_url",
+          "thumbnail": "th_url"
+        },
+        "errors": {
+          "400": "上传来源无效（INVALID_SOURCE）：文件为空或格式不支持",
+          "403": "请求被拒绝：来源校验未通过，或站点已要求验证码，请稍后再试或改用 API Key 模式",
+          "413": "文件超过游客限制（单图 2MB），请压缩后重试",
+          "429": "上传过于频繁，请稍后再试"
+        }
+      }
+    },
+    {
+      "id": "api-key",
+      "label": "API Key（官方 API v2）",
+      "config": [
+        {
+          "key": "apiKey",
+          "label": "API Key",
+          "type": "secret",
+          "role": "token",
+          "required": true,
+          "hint": "登录 tutu.to → 设置 → 生成 API v2 Key。免费版 100 次/日、单图 10MB。"
+        }
+      ],
+      "upload": {
+        "method": "POST",
+        "url": "${normalizeBaseUrl(config.baseUrl)}/api/2/upload",
+        "headers": {
+          "Accept": "application/json",
+          "Authorization": "Bearer ${config.apiKey}"
+        },
+        "body": {
+          "type": "multipart",
+          "fileField": "source",
+          "fields": {}
+        },
+        "response": {
+          "successStatuses": [200],
+          "success": { "path": "success.code", "equals": 200 },
+          "errorMessage": "error.message",
+          "errorCode": "error.code",
+          "url": "image.url"
+        },
+        "errors": {
+          "400": "API Key 无效（code 230）或上传来源无效（code 130）：请检查 API Key 是否填对、文件是否为空",
+          "401": "API Key 缺失或已失效，请在 tutu.to 设置页重新生成",
+          "403": "API Key 已被禁用（code 231），请在设置页查看或重新生成",
+          "413": "文件超过大小限制：免费版单图 10MB，Pro 30MB",
+          "429": "API 调用超出频率限制（code 250）：限额按分钟/小时/日三个窗口计算，请稍后再试"
+        }
+      }
+    }
+  ]
+}

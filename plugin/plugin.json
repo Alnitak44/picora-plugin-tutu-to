@@ -1,0 +1,15 @@
+{
+  "packageVersion": 1,
+  "runtime": "http-v2",
+  "entry": "uploader.json",
+  "id": "io.github.alnitak44.picora.tutu-to",
+  "name": "兔兔图床 tutu.to",
+  "version": "2.0.0",
+  "description": "兔兔图床（tutu.to）：游客免登录上传，或填 API Key 走官方 API v2 长期保存。需 Picora 1.1.0+。",
+  "author": "Alnitak44",
+  "homepage": "https://tutu.to",
+  "repository": "https://github.com/Alnitak44/picora-plugin-tutu-to",
+  "icon": "assets/icon.svg",
+  "mark": "兔",
+  "color": "#2469B4"
+}
