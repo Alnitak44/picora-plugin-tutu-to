@@ -2,20 +2,10 @@
   "schemaVersion": 2,
   "requires": ["auth-modes", "response-conditions"],
   "permissions": {
-    "network": ["config.baseUrl"],
+    "network": ["tutu.to"],
     "readSelectedFile": true
   },
-  "config": [
-    {
-      "key": "baseUrl",
-      "label": "服务地址",
-      "type": "text",
-      "role": "endpoint",
-      "required": true,
-      "default": "https://tutu.to",
-      "hint": "兔兔图床站点地址，保持默认即可"
-    }
-  ],
+  "config": [],
   "authModes": [
     {
       "id": "guest",
@@ -32,7 +22,7 @@
       ],
       "upload": {
         "method": "POST",
-        "url": "${normalizeBaseUrl(config.baseUrl)}/api/v3/uploads",
+        "url": "https://tutu.to/api/v3/uploads",
         "headers": {
           "Accept": "application/json"
         },
@@ -76,7 +66,7 @@
       ],
       "upload": {
         "method": "POST",
-        "url": "${normalizeBaseUrl(config.baseUrl)}/api/2/upload",
+        "url": "https://tutu.to/api/2/upload",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer ${config.apiKey}"
