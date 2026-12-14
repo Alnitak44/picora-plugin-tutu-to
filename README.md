@@ -1,4 +1,4 @@
-# picora-plugin-tutu-to
+# tutu-to
 
 [Picora](https://github.com/Alnitak44/Picora) 的兔兔图床（tutu.to）插件源码，一个插件内含游客与 API Key 两种登录方式。
 
